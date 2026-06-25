@@ -1,0 +1,114 @@
+<%- include('../partials/instructor-header') %>
+
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+      <h2 class="fw-bold text-white mb-1">
+        Xin chào, Giáo viên <span class="text-warning"><%= userFull.full_name %></span>!
+      </h2>
+      <p class="text-muted">Chào mừng bạn đến với trung tâm quản lý khóa học và doanh thu.</p>
+    </div>
+  </div>
+
+  <!-- Stats Overview -->
+  <div class="row g-4 mb-5">
+    <div class="col-md-4">
+      <div class="card glass-card h-100 p-4" style="border-top: 4px solid #3b82f6;">
+        <div class="text-muted small fw-bold text-uppercase mb-2">Tổng Doanh Thu Của Bạn (70%)</div>
+        <div class="display-6 fw-bold text-white mb-1"><%= myShare.toLocaleString('vi-VN') %> đ</div>
+        <div class="text-muted small">Trong tổng số <%= totalRevenue.toLocaleString('vi-VN') %> đ</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card glass-card h-100 p-4" style="border-top: 4px solid #10b981;">
+        <div class="text-muted small fw-bold text-uppercase mb-2">Lượt Bán Mới</div>
+        <div class="display-6 fw-bold text-white mb-1"><%= salesCount %></div>
+        <div class="text-muted small">Học viên đã đăng ký trả phí</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card glass-card h-100 p-4" style="border-top: 4px solid #f59e0b;">
+        <div class="text-muted small fw-bold text-uppercase mb-2">Khóa Học Đang Bán</div>
+        <div class="display-6 fw-bold text-white mb-1"><%= myCourses.length %></div>
+        <div class="text-muted small">Tổng số khóa học</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Courses List -->
+    <div class="col-lg-7">
+      <div class="card glass-card h-100">
+        <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center p-4 pb-0">
+          <h5 class="fw-bold mb-0"><i class="bi bi-collection-play text-warning me-2"></i>Khóa Học Của Tôi</h5>
+        </div>
+        <div class="card-body p-4">
+          <% if (myCourses.length === 0) { %>
+            <div class="text-center py-4 text-muted">Bạn chưa tạo khóa học nào.</div>
+          <% } else { %>
+            <div class="list-group gap-3">
+              <% myCourses.forEach(course => { %>
+                <div class="list-group-item bg-transparent border border-secondary rounded p-3">
+                  <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h6 class="fw-bold text-white mb-0"><%= course.name %></h6>
+                    <span class="badge bg-warning text-dark"><%= course.price > 0 ? course.price.toLocaleString('vi-VN') + ' đ' : 'Miễn phí' %></span>
+                  </div>
+                  <p class="text-muted small mb-2 text-truncate"><%= course.description %></p>
+                  <div class="d-flex gap-2">
+                    <span class="badge bg-dark-subtle border border-secondary">
+                      <i class="bi bi-people me-1"></i><%= salesCount %> Học viên (Mock)
+                    </span>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="col-lg-5">
+      <div class="card glass-card h-100">
+        <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center p-4 pb-0">
+          <h5 class="fw-bold mb-0"><i class="bi bi-receipt text-success me-2"></i>Lịch Sử Giao Dịch</h5>
+        </div>
+        <div class="card-body p-4">
+          <% if (recentSales.length === 0) { %>
+            <div class="text-center py-4 text-muted">Chưa có giao dịch nào.</div>
+          <% } else { %>
+            <div class="table-responsive">
+              <table class="table table-dark table-hover mb-0 text-start">
+                <thead class="small text-muted text-uppercase">
+                  <tr>
+                    <th>Học viên</th>
+                    <th>Khóa học</th>
+                    <th>Số tiền</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% recentSales.slice(0, 5).forEach(sale => { %>
+                    <tr>
+                      <td class="align-middle">
+                        <span class="fw-semibold text-white">@<%= sale.student_name %></span>
+                        <div class="text-muted" style="font-size: 0.65rem;"><%= new Date(sale.created_at).toLocaleDateString('vi-VN') %></div>
+                      </td>
+                      <td class="align-middle text-truncate" style="max-width: 120px;" title="<%= sale.course_name %>">
+                        <small><%= sale.course_name %></small>
+                      </td>
+                      <td class="align-middle text-end text-success fw-bold">
+                        +<%= sale.amount.toLocaleString('vi-VN') %>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

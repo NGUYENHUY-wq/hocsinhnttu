@@ -1,0 +1,92 @@
+<%- include('../partials/admin-header') %>
+
+<div class="row">
+  <!-- Students Card -->
+  <div class="col-xl-3 col-md-6 mb-4">
+    <div class="card border-left-primary h-100 py-2">
+      <div class="card-body">
+        <div class="row no-gutters align-items-center">
+          <div class="col mr-2">
+            <div class="text-xs fw-bold text-primary text-uppercase mb-1">Sinh viên</div>
+            <div class="h5 mb-0 fw-bold text-gray-800"><%= stats.students %></div>
+          </div>
+          <div class="col-auto">
+            <i class="bi bi-people fs-2 text-gray-300"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Courses Card -->
+  <div class="col-xl-3 col-md-6 mb-4">
+    <div class="card border-left-success h-100 py-2">
+      <div class="card-body">
+        <div class="row no-gutters align-items-center">
+          <div class="col mr-2">
+            <div class="text-xs fw-bold text-success text-uppercase mb-1">Khóa học</div>
+            <div class="h5 mb-0 fw-bold text-gray-800"><%= stats.courses %></div>
+          </div>
+          <div class="col-auto">
+            <i class="bi bi-book fs-2 text-gray-300"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assignments Card -->
+  <div class="col-xl-3 col-md-6 mb-4">
+    <div class="card border-left-info h-100 py-2">
+      <div class="card-body">
+        <div class="row no-gutters align-items-center">
+          <div class="col mr-2">
+            <div class="text-xs fw-bold text-info text-uppercase mb-1">Bài tập</div>
+            <div class="h5 mb-0 fw-bold text-gray-800"><%= stats.assignments %></div>
+          </div>
+          <div class="col-auto">
+            <i class="bi bi-journal-check fs-2 text-gray-300"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submissions Today Card -->
+  <div class="col-xl-3 col-md-6 mb-4">
+    <div class="card border-left-warning h-100 py-2">
+      <div class="card-body">
+        <div class="row no-gutters align-items-center">
+          <div class="col mr-2">
+            <div class="text-xs fw-bold text-warning text-uppercase mb-1">Bài nộp (Hôm nay)</div>
+            <div class="h5 mb-0 fw-bold text-gray-800"><%= stats.submissionsToday %></div>
+          </div>
+          <div class="col-auto">
+            <i class="bi bi-upload fs-2 text-gray-300"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-6 mb-4">
+    <div class="card shadow mb-4">
+      <div class="card-header py-3">
+        <h6 class="m-0 fw-bold text-primary">Thông tin hệ thống</h6>
+      </div>
+      <div class="card-body">
+        <p>Hệ thống Student Learning Portal đang hoạt động ổn định. Vai trò quản trị viên cung cấp các tính năng:</p>
+        <ul>
+          <li>Quản lý danh sách khóa học và tài liệu.</li>
+          <li>Quản lý giao bài tập và theo dõi tiến độ.</li>
+          <li>Theo dõi và cấp quyền cho người dùng.</li>
+          <li>Xem tất cả bài nộp của sinh viên.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/admin-footer') %>

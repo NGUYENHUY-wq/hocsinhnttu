@@ -1,0 +1,74 @@
+<%- include('../partials/header') %>
+
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h2 class="fw-bold gradient-text mb-0"><i class="bi bi-bell me-2"></i>Thông báo</h2>
+          <p class="text-muted">Cập nhật những thông tin mới nhất.</p>
+        </div>
+        <form action="/student/notifications/read-all" method="POST">
+          <button type="submit" class="btn btn-outline-accent btn-sm">
+            <i class="bi bi-check2-all me-1"></i>Đánh dấu tất cả đã đọc
+          </button>
+        </form>
+      </div>
+
+      <% if (notifications.length === 0) { %>
+        <div class="card glass-card text-center p-5">
+          <i class="bi bi-bell-slash display-1 text-muted mb-3"></i>
+          <p class="text-muted mb-0">Bạn không có thông báo nào.</p>
+        </div>
+      <% } else { %>
+        <div class="list-group list-group-flush gap-3">
+          <% notifications.forEach(n => { %>
+            <div class="card glass-card <%= n.is_read ? 'opacity-75' : 'border-accent' %>" style="<%= !n.is_read ? 'border-left-width: 4px;' : '' %>">
+              <div class="card-body d-flex gap-3">
+                
+                <div class="flex-shrink-0 mt-1">
+                  <% if (n.type === 'success') { %>
+                    <i class="bi bi-check-circle-fill text-success fs-4"></i>
+                  <% } else if (n.type === 'warning') { %>
+                    <i class="bi bi-exclamation-triangle-fill text-warning fs-4"></i>
+                  <% } else if (n.type === 'danger') { %>
+                    <i class="bi bi-x-circle-fill text-danger fs-4"></i>
+                  <% } else { %>
+                    <i class="bi bi-info-circle-fill text-accent fs-4"></i>
+                  <% } %>
+                </div>
+
+                <div class="flex-grow-1">
+                  <div class="d-flex justify-content-between align-items-start mb-1">
+                    <h6 class="fw-bold mb-0 <%= !n.is_read ? 'text-white' : 'text-muted' %>"><%= n.title %></h6>
+                    <small class="text-muted"><%= new Date(n.created_at).toLocaleString('vi-VN') %></small>
+                  </div>
+                  <p class="text-muted small mb-2"><%= n.message %></p>
+                  
+                  <div class="d-flex justify-content-between align-items-center">
+                    <% if (n.link) { %>
+                      <a href="<%= n.link %>" class="btn btn-sm btn-outline-light">Xem chi tiết</a>
+                    <% } else { %>
+                      <div></div>
+                    <% } %>
+
+                    <% if (!n.is_read) { %>
+                      <form action="/student/notifications/read/<%= n.id %>" method="POST">
+                        <button type="submit" class="btn btn-sm btn-link text-muted text-decoration-none p-0">Đánh dấu đã đọc</button>
+                      </form>
+                    <% } %>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

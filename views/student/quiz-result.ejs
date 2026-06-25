@@ -1,0 +1,81 @@
+<%- include('../partials/header') %>
+
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      
+      <!-- Result Summary Card -->
+      <div class="card glass-card mb-5 text-center p-5">
+        <h2 class="fw-bold mb-1">Kết quả bài làm</h2>
+        <p class="text-muted mb-4"><%= quiz.title %></p>
+
+        <% 
+          const percent = attempt.total_points > 0 ? (attempt.score / attempt.total_points) * 100 : 0;
+          let colorClass = 'text-danger';
+          if (percent >= 80) colorClass = 'text-success';
+          else if (percent >= 50) colorClass = 'text-warning';
+        %>
+
+        <div class="mb-4">
+          <div class="display-1 fw-bold <%= colorClass %> mb-2">
+            <%= attempt.score %> <span class="fs-4 text-muted">/ <%= attempt.total_points %></span>
+          </div>
+          <div class="fs-5 <%= colorClass %>"><%= percent.toFixed(1) %>%</div>
+        </div>
+
+        <div class="d-flex justify-content-center gap-4 mb-4">
+          <div class="text-center">
+            <div class="text-muted small mb-1">Thời gian nộp</div>
+            <div class="fw-semibold"><%= new Date(attempt.completed_at).toLocaleString('vi-VN') %></div>
+          </div>
+          <div class="text-center">
+            <div class="text-muted small mb-1">XP nhận được</div>
+            <div class="fw-bold text-accent">+<%= attempt.score * 10 %> XP</div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-center gap-3">
+          <a href="/student/quizzes" class="btn btn-outline-light">
+            <i class="bi bi-arrow-left me-2"></i>Về danh sách
+          </a>
+          <a href="/student/quizzes/<%= quiz.id %>/take" class="btn btn-accent">
+            <i class="bi bi-arrow-clockwise me-2"></i>Làm lại
+          </a>
+        </div>
+      </div>
+
+      <!-- Detailed Answers -->
+      <h4 class="fw-bold mb-4"><i class="bi bi-list-check me-2 text-accent"></i>Chi tiết đáp án</h4>
+      
+      <% answers.forEach((ans, index) => { %>
+        <div class="card glass-card mb-3 <%= ans.is_correct ? 'border-success' : 'border-danger' %>" style="border-width: 1px 1px 1px 4px;">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between mb-3">
+              <h6 class="fw-semibold mb-0">Câu <%= index + 1 %>: <%= ans.question_text %></h6>
+              <span class="badge <%= ans.is_correct ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' %>">
+                <%= ans.is_correct ? '+' + ans.points : '0' %> / <%= ans.points %> điểm
+              </span>
+            </div>
+
+            <div class="mt-3">
+              <% if (ans.selected_option_id) { %>
+                <div class="p-3 rounded mb-2 <%= ans.is_correct ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' %>">
+                  <small class="d-block text-muted mb-1">Bạn đã chọn:</small>
+                  <i class="bi <%= ans.is_correct ? 'bi-check-circle-fill' : 'bi-x-circle-fill' %> me-2"></i>
+                  <%= ans.option_text %>
+                </div>
+              <% } else { %>
+                <div class="p-3 rounded mb-2 bg-secondary-subtle text-muted">
+                  <i class="bi bi-dash-circle me-2"></i> Không trả lời
+                </div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

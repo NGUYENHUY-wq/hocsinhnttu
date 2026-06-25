@@ -1,0 +1,213 @@
+<%- include('../partials/header') %>
+
+<div class="container py-4">
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/student/dashboard" class="text-accent text-decoration-none">Dashboard</a></li>
+      <li class="breadcrumb-item"><a href="/student/courses/<%= course.id %>" class="text-accent text-decoration-none"><%= course.title %></a></li>
+      <li class="breadcrumb-item active text-muted">Nộp bài</li>
+    </ol>
+  </nav>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <!-- Assignment Info -->
+      <div class="card glass-card p-4 mb-4">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="assignment-submit-icon">
+            <i class="bi bi-clipboard-check"></i>
+          </div>
+          <div>
+            <h2 class="fw-bold mb-1"><%= assignment.title %></h2>
+            <span class="text-muted">
+              <i class="bi bi-book me-1"></i><%= assignment.course_title || course.title %>
+            </span>
+          </div>
+        </div>
+
+        <% if (assignment.description) { %>
+        <div class="glass-card-inner p-3 mb-3">
+          <h6 class="fw-semibold mb-2"><i class="bi bi-info-circle me-1"></i>Mô tả bài tập</h6>
+          <p class="text-muted mb-0"><%= assignment.description %></p>
+        </div>
+        <% } %>
+
+        <div class="d-flex gap-4 flex-wrap">
+          <%
+            const now = new Date();
+            const due = new Date(assignment.due_date);
+            const daysLeft = Math.ceil((due - now) / (1000 * 60 * 60 * 24));
+          %>
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-calendar-event text-accent"></i>
+            <div>
+              <small class="text-muted d-block">Hạn nộp</small>
+              <strong><%= due.toLocaleString('vi-VN') %></strong>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-hourglass-split <%= daysLeft < 0 ? 'text-danger' : daysLeft <= 3 ? 'text-warning' : 'text-success' %>"></i>
+            <div>
+              <small class="text-muted d-block">Trạng thái</small>
+              <% if (daysLeft < 0) { %>
+                <strong class="text-danger">Quá hạn <%= Math.abs(daysLeft) %> ngày</strong>
+              <% } else if (daysLeft === 0) { %>
+                <strong class="text-warning">Hết hạn hôm nay!</strong>
+              <% } else { %>
+                <strong class="text-success">Còn <%= daysLeft %> ngày</strong>
+              <% } %>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-send-check text-info"></i>
+            <div>
+              <small class="text-muted d-block">Đã nộp</small>
+              <strong><%= submissions.length %> lần</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upload Submission Form -->
+      <div class="card glass-card p-4 mb-4">
+        <h4 class="fw-bold mb-3">
+          <i class="bi bi-cloud-arrow-up me-2 text-accent"></i>Nộp bài làm
+        </h4>
+        <form action="/student/courses/<%= course.id %>/assignments/<%= assignment.id %>/submit" method="POST" enctype="multipart/form-data"
+              id="submitForm">
+          <div class="upload-dropzone mb-3" id="dropzone">
+            <input type="file" class="form-control glass-input" name="submission" id="fileInput" required
+                   style="display:none">
+            <div class="text-center py-4" id="dropzoneContent">
+              <i class="bi bi-cloud-arrow-up display-4 text-accent mb-2"></i>
+              <p class="mb-1 fw-semibold">Kéo & thả file vào đây</p>
+              <p class="text-muted small mb-2">hoặc</p>
+              <button type="button" class="btn btn-outline-accent btn-sm" onclick="document.getElementById('fileInput').click()">
+                <i class="bi bi-folder2-open me-1"></i>Chọn file từ máy tính
+              </button>
+              <p class="text-muted small mt-2 mb-0">Hỗ trợ tất cả định dạng file (tối đa 50MB)</p>
+            </div>
+            <div class="text-center py-3 d-none" id="filePreview">
+              <i class="bi bi-file-earmark-check display-4 text-success mb-2"></i>
+              <p class="fw-semibold mb-0" id="fileName"></p>
+              <small class="text-muted" id="fileSize"></small>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-accent btn-lg w-100" id="submitBtn" disabled>
+            <i class="bi bi-send me-2"></i>Nộp bài
+          </button>
+        </form>
+      </div>
+
+      <!-- Previous Submissions -->
+      <% if (submissions.length > 0) { %>
+      <div class="card glass-card p-4">
+        <h4 class="fw-bold mb-3">
+          <i class="bi bi-clock-history me-2 text-accent"></i>Lịch sử nộp bài
+        </h4>
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle mb-0">
+            <thead>
+              <tr class="text-muted small">
+                <th>#</th>
+                <th>Tên file</th>
+                <th>Thời gian nộp</th>
+                <th class="text-end">Tải về</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% submissions.forEach((s, i) => { %>
+              <tr>
+                <td><span class="badge bg-dark-subtle"><%= submissions.length - i %></span></td>
+                <td>
+                  <i class="bi bi-file-earmark me-1 text-accent"></i>
+                  <span class="fw-semibold"><%= s.original_name %></span>
+                </td>
+                <td>
+                  <small><%= new Date(s.submitted_at).toLocaleString('vi-VN') %></small>
+                </td>
+                <td class="text-end">
+                  <a href="/uploads/submissions/<%= s.filename %>" download="<%= s.original_name %>"
+                     class="btn btn-outline-accent btn-sm">
+                    <i class="bi bi-download"></i>
+                  </a>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <% } %>
+
+      <!-- Back button -->
+      <div class="mt-4">
+        <a href="/student/courses/<%= course.id %>" class="btn btn-outline-light">
+          <i class="bi bi-arrow-left me-2"></i>Quay lại khóa học
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Drag & Drop + File preview
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const dropzoneContent = document.getElementById('dropzoneContent');
+const filePreview = document.getElementById('filePreview');
+const fileName = document.getElementById('fileName');
+const fileSize = document.getElementById('fileSize');
+const submitBtn = document.getElementById('submitBtn');
+
+['dragenter', 'dragover', 'dragleave', 'drop'].forEach(e => {
+  dropzone.addEventListener(e, (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+  });
+});
+
+['dragenter', 'dragover'].forEach(e => {
+  dropzone.addEventListener(e, () => dropzone.classList.add('drag-active'));
+});
+
+['dragleave', 'drop'].forEach(e => {
+  dropzone.addEventListener(e, () => dropzone.classList.remove('drag-active'));
+});
+
+dropzone.addEventListener('drop', (e) => {
+  const files = e.dataTransfer.files;
+  if (files.length > 0) {
+    fileInput.files = files;
+    showFilePreview(files[0]);
+  }
+});
+
+fileInput.addEventListener('change', () => {
+  if (fileInput.files.length > 0) {
+    showFilePreview(fileInput.files[0]);
+  }
+});
+
+function showFilePreview(file) {
+  dropzoneContent.classList.add('d-none');
+  filePreview.classList.remove('d-none');
+  fileName.textContent = file.name;
+  const size = file.size < 1024 * 1024
+    ? (file.size / 1024).toFixed(1) + ' KB'
+    : (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+  fileSize.textContent = size;
+  submitBtn.disabled = false;
+}
+
+// Click dropzone to open file dialog
+dropzone.addEventListener('click', (e) => {
+  if (e.target === dropzone || e.target.closest('#dropzoneContent')) {
+    fileInput.click();
+  }
+});
+</script>
+
+<%- include('../partials/footer') %>

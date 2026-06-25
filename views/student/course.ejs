@@ -1,0 +1,170 @@
+<%- include('../partials/header') %>
+
+<div class="container py-4">
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/student/dashboard" class="text-accent text-decoration-none">Dashboard</a></li>
+      <li class="breadcrumb-item active text-muted"><%= course.name %></li>
+    </ol>
+  </nav>
+
+  <!-- Course Header -->
+  <div class="course-header glass-card p-4 mb-5">
+    <div class="row align-items-center">
+      <div class="col-lg-8">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <% if (isEnrolled) { %>
+            <span class="badge bg-success-subtle text-success"><i class="bi bi-check-circle me-1"></i>Đã đăng ký</span>
+          <% } else { %>
+            <% if (course.price > 0) { %>
+              <a href="/student/payment/checkout/<%= course.id %>" class="btn btn-warning btn-sm fw-bold">
+                <i class="bi bi-cart-plus me-1"></i> Mua <%= course.price.toLocaleString('vi-VN') %> đ
+              </a>
+            <% } else { %>
+              <form action="/student/dashboard/enroll/<%= course.id %>" method="POST" class="d-inline">
+                <button type="submit" class="btn btn-accent btn-sm">
+                  <i class="bi bi-plus-circle me-1"></i>Đăng ký Miễn phí
+                </button>
+              </form>
+            <% } %>
+          <% } %>
+        </div>
+        <h1 class="display-6 fw-bold gradient-text mb-2"><%= course.name %></h1>
+        <p class="text-muted mb-3"><%= course.description || 'Chưa có mô tả cho khóa học này.' %></p>
+      </div>
+      <div class="col-lg-4 text-end d-none d-lg-block">
+        <div class="course-header-icon">
+          <i class="bi bi-journal-richtext"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Materials Section -->
+    <div class="col-lg-6">
+      <div class="card glass-card h-100">
+        <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center pt-4 px-4">
+          <h4 class="fw-bold mb-0">
+            <i class="bi bi-folder2-open me-2 text-accent"></i>Tài liệu
+          </h4>
+          <span class="badge bg-dark-subtle"><%= materials.length %> files</span>
+        </div>
+        <div class="card-body px-4">
+          <% if (materials.length === 0) { %>
+            <div class="text-center py-4">
+              <i class="bi bi-folder display-4 text-muted"></i>
+              <p class="text-muted mt-2">Chưa có tài liệu nào.</p>
+            </div>
+          <% } else { %>
+            <div class="list-group list-group-flush">
+              <% materials.forEach(m => { %>
+              <div class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center py-3 material-item">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="file-icon">
+                    <i class="bi bi-file-earmark text-muted"></i>
+                  </div>
+                  <div>
+                    <div class="fw-semibold small"><%= m.filepath %></div>
+                    <small class="text-muted">
+                      <i class="bi bi-person me-1"></i><%= m.uploader_name || 'Unknown' %>
+                      &bull; <%= new Date(m.uploaded_at).toLocaleDateString('vi-VN') %>
+                    </small>
+                  </div>
+                </div>
+                <a href="/uploads/materials/<%= m.filename %>" download class="btn btn-outline-accent btn-sm">
+                  <i class="bi bi-download"></i>
+                </a>
+              </div>
+              <% }) %>
+            </div>
+          <% } %>
+
+          <% if (isEnrolled) { %>
+          <hr class="border-secondary">
+          <form action="/student/courses/<%= course.id %>/materials/upload" method="POST" enctype="multipart/form-data">
+            <h6 class="fw-semibold mb-3">
+              <i class="bi bi-cloud-arrow-up me-1"></i>Upload tài liệu mới
+            </h6>
+            <div class="input-group">
+              <input type="file" class="form-control glass-input" name="material" required>
+              <button type="submit" class="btn btn-accent">
+                <i class="bi bi-upload me-1"></i>Upload
+              </button>
+            </div>
+          </form>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Assignments Section -->
+    <div class="col-lg-6">
+      <div class="card glass-card h-100">
+        <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center pt-4 px-4">
+          <h4 class="fw-bold mb-0">
+            <i class="bi bi-clipboard-check me-2 text-accent"></i>Bài tập
+          </h4>
+          <span class="badge bg-dark-subtle"><%= assignments.length %> bài</span>
+        </div>
+        <div class="card-body px-4">
+          <% if (assignments.length === 0) { %>
+            <div class="text-center py-4">
+              <i class="bi bi-clipboard display-4 text-muted"></i>
+              <p class="text-muted mt-2">Chưa có bài tập nào.</p>
+            </div>
+          <% } else { %>
+            <div class="assignment-list">
+              <% assignments.forEach(a => { %>
+              <div class="assignment-card glass-card-inner p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <h6 class="fw-bold mb-0"><%= a.title %></h6>
+                  <%
+                    const now = new Date();
+                    const due = new Date(a.due_date);
+                    const daysLeft = Math.ceil((due - now) / (1000 * 60 * 60 * 24));
+                  %>
+                  <% if (daysLeft < 0) { %>
+                    <span class="badge bg-danger-subtle text-danger">Quá hạn</span>
+                  <% } else if (daysLeft <= 3) { %>
+                    <span class="badge bg-warning-subtle text-warning">Còn <%= daysLeft %> ngày</span>
+                  <% } else { %>
+                    <span class="badge bg-success-subtle text-success">Còn <%= daysLeft %> ngày</span>
+                  <% } %>
+                </div>
+                <p class="text-muted small mb-2"><%= a.description ? a.description.substring(0, 200) : '' %></p>
+                <div class="d-flex justify-content-between align-items-center">
+                  <small class="text-muted">
+                    <i class="bi bi-clock me-1"></i>
+                    Hạn: <strong><%= new Date(a.due_date).toLocaleString('vi-VN') %></strong>
+                  </small>
+                  <% if (isEnrolled) { %>
+                    <% const userSubs = submissions[a.id] || []; %>
+                    <% if (userSubs.length > 0) { %>
+                      <span class="badge bg-success-subtle text-success"><i class="bi bi-check me-1"></i>Đã nộp (<%= userSubs.length %>)</span>
+                    <% } else { %>
+                      <a href="/student/courses/<%= course.id %>/assignments/<%= a.id %>/submit" class="btn btn-accent btn-sm">
+                        <i class="bi bi-send me-1"></i>Nộp bài
+                      </a>
+                    <% } %>
+                  <% } %>
+                </div>
+              </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back button -->
+  <div class="mt-4">
+    <a href="/student/dashboard" class="btn btn-outline-light">
+      <i class="bi bi-arrow-left me-2"></i>Quay lại Dashboard
+    </a>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

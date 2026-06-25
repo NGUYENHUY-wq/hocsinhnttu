@@ -1,0 +1,101 @@
+<%- include('../partials/header') %>
+
+<div class="container py-4">
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/student/forum" class="text-accent text-decoration-none">Diễn đàn</a></li>
+      <li class="breadcrumb-item"><a href="/student/forum?course_id=<%= course.id %>" class="text-accent text-decoration-none"><%= course.name %></a></li>
+      <li class="breadcrumb-item active text-muted">Bài viết</li>
+    </ol>
+  </nav>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      
+      <!-- Original Post -->
+      <div class="card glass-card mb-4 <%= post.is_pinned ? 'border-warning' : '' %>">
+        <div class="card-body p-4">
+          <div class="d-flex gap-3 mb-4">
+            <div class="flex-shrink-0">
+              <% if (post.avatar) { %>
+                <img src="/uploads/avatars/<%= post.avatar %>" class="rounded-circle object-fit-cover" width="56" height="56">
+              <% } else { %>
+                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:56px;height:56px;background:linear-gradient(135deg,var(--gradient-start),var(--gradient-end));color:white;font-weight:bold;font-size:1.5rem;">
+                  <%= post.username.charAt(0).toUpperCase() %>
+                </div>
+              <% } %>
+            </div>
+            <div>
+              <h3 class="fw-bold text-white mb-1"><%= post.title %></h3>
+              <div class="text-muted small">
+                Đăng bởi <span class="text-accent fw-semibold">@<%= post.username %></span> 
+                vào lúc <%= new Date(post.created_at).toLocaleString('vi-VN') %>
+                &bull; <i class="bi bi-eye ms-2 me-1"></i> <%= post.views %> lượt xem
+              </div>
+            </div>
+          </div>
+          <div class="post-content" style="white-space: pre-wrap; font-size: 1.1rem; line-height: 1.6;"><%= post.content %></div>
+        </div>
+      </div>
+
+      <!-- Replies Header -->
+      <h5 class="fw-bold mb-4"><i class="bi bi-chat-right-text me-2 text-accent"></i><%= post.replies ? post.replies.length : 0 %> Trả lời</h5>
+
+      <!-- Replies List -->
+      <% if (post.replies && post.replies.length > 0) { %>
+        <div class="list-group gap-3 mb-5">
+          <% post.replies.forEach(reply => { %>
+            <div class="card glass-card <%= reply.is_best_answer ? 'border-success' : '' %>" id="reply-<%= reply.id %>">
+              <div class="card-body p-4">
+                <% if (reply.is_best_answer) { %>
+                  <div class="badge bg-success-subtle text-success mb-3">
+                    <i class="bi bi-check-circle-fill me-1"></i>Câu trả lời hay nhất
+                  </div>
+                <% } %>
+                
+                <div class="d-flex gap-3">
+                  <div class="flex-shrink-0">
+                    <% if (reply.avatar) { %>
+                      <img src="/uploads/avatars/<%= reply.avatar %>" class="rounded-circle object-fit-cover" width="40" height="40">
+                    <% } else { %>
+                      <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:40px;height:40px;background:rgba(255,255,255,0.1);color:white;font-weight:bold;">
+                        <%= reply.username.charAt(0).toUpperCase() %>
+                      </div>
+                    <% } %>
+                  </div>
+                  <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between mb-2">
+                      <div class="text-muted small">
+                        <span class="text-accent fw-semibold">@<%= reply.username %></span> 
+                        &bull; <%= new Date(reply.created_at).toLocaleString('vi-VN') %>
+                      </div>
+                    </div>
+                    <div style="white-space: pre-wrap;"><%= reply.content %></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <!-- Reply Form -->
+      <div class="card glass-card">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3">Viết câu trả lời của bạn</h6>
+          <form action="/student/forum/post/<%= post.id %>/reply" method="POST">
+            <div class="mb-3">
+              <textarea class="form-control glass-input" name="content" rows="4" required placeholder="Nhập câu trả lời..."></textarea>
+            </div>
+            <div class="text-end">
+              <button type="submit" class="btn btn-accent"><i class="bi bi-send me-2"></i>Gửi trả lời</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

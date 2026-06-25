@@ -1,0 +1,133 @@
+<%- include('../partials/header') %>
+
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold gradient-text mb-0"><i class="bi bi-book-half me-2"></i>Thư viện Toàn năng</h2>
+      <p class="text-muted">Kho tài liệu miễn phí chia sẻ bởi cộng đồng giáo viên và sinh viên.</p>
+    </div>
+    <button class="btn btn-accent pulse-animation" data-bs-toggle="modal" data-bs-target="#uploadModal">
+      <i class="bi bi-cloud-arrow-up me-2"></i>Chia sẻ tài liệu
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <div class="card glass-card p-3 mb-4">
+    <form action="/library" method="GET" class="row g-2 align-items-center">
+      <div class="col-md-5">
+        <div class="input-group">
+          <span class="input-group-text bg-transparent border-secondary text-muted"><i class="bi bi-search"></i></span>
+          <input type="text" name="search" class="form-control glass-input" placeholder="Tìm kiếm tài liệu..." value="<%= currentSearch || '' %>">
+        </div>
+      </div>
+      <div class="col-md-4">
+        <select name="category" class="form-select glass-input">
+          <option value="">Tất cả danh mục</option>
+          <% categories.forEach(cat => { %>
+            <option value="<%= cat %>" <%= currentCategory === cat ? 'selected' : '' %>><%= cat %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-secondary w-100 border-secondary" style="background: rgba(255,255,255,0.05);">Lọc kết quả</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Documents Grid -->
+  <div class="row g-4">
+    <% if (documents.length === 0) { %>
+      <div class="col-12 text-center py-5">
+        <i class="bi bi-folder-x display-1 text-muted mb-3 d-block"></i>
+        <h5 class="text-muted">Không tìm thấy tài liệu nào.</h5>
+        <p class="text-muted small">Hãy là người đầu tiên chia sẻ tài liệu hữu ích cho cộng đồng!</p>
+      </div>
+    <% } else { %>
+      <% documents.forEach(doc => { %>
+        <div class="col-md-6 col-lg-4">
+          <div class="card glass-card h-100 d-flex flex-column">
+            <div class="card-body p-4 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="badge bg-dark-subtle border border-secondary text-white"><%= doc.category %></span>
+                <span class="small text-muted"><i class="bi bi-clock me-1"></i><%= new Date(doc.created_at).toLocaleDateString('vi-VN') %></span>
+              </div>
+              
+              <h5 class="fw-bold text-white mb-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;"><%= doc.title %></h5>
+              <p class="text-muted small mb-3 flex-grow-1"><%= doc.description %></p>
+              
+              <div class="d-flex align-items-center gap-2 mb-3 bg-dark p-2 rounded" style="background: rgba(0,0,0,0.2) !important;">
+                <div class="avatar-sm bg-accent-subtle text-accent rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                  <%= doc.uploader_name.charAt(0).toUpperCase() %>
+                </div>
+                <div class="small">
+                  <div class="text-white fw-semibold"><%= doc.uploader_name %></div>
+                  <div class="text-muted" style="font-size: 0.7rem;">Người chia sẻ</div>
+                </div>
+              </div>
+              
+              <div class="d-flex justify-content-between align-items-center mt-auto">
+                <span class="small text-muted"><i class="bi bi-download me-1"></i><%= doc.downloads_count %> lượt tải</span>
+                <a href="/library/download/<%= doc.id %>" class="btn btn-sm btn-outline-light rounded-pill px-3">
+                  <i class="bi bi-cloud-download me-1"></i>Tải về
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+</div>
+
+<!-- Upload Modal -->
+<div class="modal fade" id="uploadModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-card">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title fw-bold text-white"><i class="bi bi-cloud-arrow-up me-2"></i>Chia sẻ tài liệu mới</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form action="/library/upload" method="POST" enctype="multipart/form-data">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label text-muted small fw-bold">Tên tài liệu</label>
+            <input type="text" name="title" class="form-control glass-input" required placeholder="VD: Bộ đề cương ôn tập JS">
+          </div>
+          <div class="mb-3">
+            <label class="form-label text-muted small fw-bold">Danh mục</label>
+            <input type="text" name="category" class="form-control glass-input" placeholder="VD: CNTT, Toán học, Kỹ năng mềm" list="categoryList">
+            <datalist id="categoryList">
+              <% categories.forEach(cat => { %><option value="<%= cat %>"><% }) %>
+            </datalist>
+          </div>
+          <div class="mb-3">
+            <label class="form-label text-muted small fw-bold">Mô tả ngắn</label>
+            <textarea name="description" class="form-control glass-input" rows="2" placeholder="Tóm tắt nội dung tài liệu..."></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label text-muted small fw-bold">Chọn File (PDF, DOCX, ZIP...)</label>
+            <input type="file" name="document" class="form-control glass-input" required>
+          </div>
+          <div class="alert alert-info py-2 small mb-0 glass-alert border-0">
+            <i class="bi bi-info-circle me-1"></i>Chia sẻ tài liệu sẽ giúp bạn nhận được <strong>+20 XP</strong> thưởng!
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+          <button type="submit" class="btn btn-accent">Tải lên</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+@keyframes pulse {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4); }
+  70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+}
+.pulse-animation { animation: pulse 2s infinite; }
+</style>
+
+<%- include('../partials/footer') %>

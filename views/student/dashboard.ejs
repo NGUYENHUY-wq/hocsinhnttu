@@ -1,0 +1,284 @@
+<%- include('../partials/header') %>
+
+<div class="container py-4">
+  <!-- Welcome Banner with Stats -->
+  <div class="hero-banner mb-5">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <h1 class="display-5 fw-bold mb-2">
+          Xin chào, <span class="gradient-text"><%= user.username %></span>! 👋
+        </h1>
+        <p class="text-muted lead mb-0">
+          Khám phá các khóa học và bắt đầu hành trình học tập của bạn.
+        </p>
+      </div>
+      <div class="col-lg-5 d-none d-lg-block">
+        <div class="d-flex gap-3 justify-content-end flex-wrap">
+          <div class="stat-pill">
+            <i class="bi bi-star-fill text-warning"></i>
+            <strong>Level <%= userFull.level %></strong>
+            <span class="text-muted small">(<%= userFull.xp %> XP)</span>
+          </div>
+          <div class="stat-pill">
+            <i class="bi bi-fire text-danger"></i>
+            <strong><%= userFull.streak_days %></strong> ngày streak
+          </div>
+          <div class="stat-pill">
+            <i class="bi bi-trophy-fill text-warning"></i>
+            <strong><%= badges.length %></strong> huy hiệu
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- XP Progress Bar -->
+    <div class="mt-3">
+      <div class="d-flex justify-content-between small text-muted mb-1">
+        <span>Level <%= userFull.level %></span>
+        <span><%= userFull.xp % 100 %>/100 XP → Level <%= userFull.level + 1 %></span>
+      </div>
+      <div class="progress" style="height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px;">
+        <div class="progress-bar" role="progressbar"
+             style="width: <%= userFull.xp % 100 %>%; background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end)); border-radius: 4px;"
+             aria-valuenow="<%= userFull.xp % 100 %>" aria-valuemin="0" aria-valuemax="100"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="row g-3 mb-5">
+    <div class="col-6 col-md-3">
+      <a href="/student/quizzes" class="card glass-card p-3 text-decoration-none text-center h-100 quick-action-card">
+        <i class="bi bi-patch-question-fill fs-2 text-accent mb-2"></i>
+        <small class="fw-semibold">Bài kiểm tra</small>
+      </a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="/student/gradebook" class="card glass-card p-3 text-decoration-none text-center h-100 quick-action-card">
+        <i class="bi bi-journal-bookmark-fill fs-2 text-accent mb-2"></i>
+        <small class="fw-semibold">Bảng điểm</small>
+      </a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="/student/forum" class="card glass-card p-3 text-decoration-none text-center h-100 quick-action-card">
+        <i class="bi bi-chat-dots-fill fs-2 text-accent mb-2"></i>
+        <small class="fw-semibold">Diễn đàn</small>
+      </a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="/student/leaderboard" class="card glass-card p-3 text-decoration-none text-center h-100 quick-action-card">
+        <i class="bi bi-trophy-fill fs-2 text-accent mb-2"></i>
+        <small class="fw-semibold">Xếp hạng</small>
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left Column: Courses -->
+    <div class="col-lg-8">
+      <!-- Enrolled Courses Section -->
+      <% if (enrolledCourses.length > 0) { %>
+      <section class="mb-5">
+        <div class="d-flex align-items-center mb-4">
+          <div class="section-icon me-3"><i class="bi bi-bookmark-star-fill"></i></div>
+          <div>
+            <h3 class="fw-bold mb-0">Khóa học của bạn</h3>
+            <small class="text-muted">Các khóa học bạn đã đăng ký</small>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <% enrolledCourses.forEach((course, index) => { %>
+          <div class="col-md-6">
+            <div class="card glass-card course-card h-100 enrolled-card" style="animation-delay: <%= index * 0.1 %>s">
+              <div class="card-body d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                  <span class="badge bg-success-subtle text-success">
+                    <i class="bi bi-check-circle me-1"></i>Đã đăng ký
+                  </span>
+                  <span class="badge bg-dark-subtle"><i class="bi bi-people me-1"></i><%= course.enrollCount %> SV</span>
+                </div>
+                <h5 class="card-title fw-bold"><%= course.name %></h5>
+                <p class="card-text text-muted small flex-grow-1">
+                  <%= course.description ? course.description.substring(0, 100) + '...' : 'Chưa có mô tả' %>
+                </p>
+
+                <!-- Progress Bar -->
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between small text-muted mb-1">
+                    <span>Tiến độ</span>
+                    <span><%= course.progress.percent %>%</span>
+                  </div>
+                  <div class="progress" style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px;">
+                    <div class="progress-bar" role="progressbar"
+                         style="width: <%= course.progress.percent %>%; background: linear-gradient(90deg, #34d399, #6366f1); border-radius: 3px;"></div>
+                  </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                  <a href="/student/courses/<%= course.id %>" class="btn btn-accent btn-sm">
+                    <i class="bi bi-arrow-right me-1"></i>Vào học
+                  </a>
+                  <form action="/student/dashboard/unenroll/<%= course.id %>" method="POST" class="d-inline"
+                        onsubmit="return confirm('Bạn có chắc muốn hủy đăng ký?')">
+                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Hủy đăng ký">
+                      <i class="bi bi-x-lg"></i>
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+          <% }) %>
+        </div>
+      </section>
+      <% } %>
+
+      <!-- All Courses Section -->
+      <section>
+        <div class="d-flex align-items-center mb-4">
+          <div class="section-icon me-3"><i class="bi bi-grid-3x3-gap-fill"></i></div>
+          <div>
+            <h3 class="fw-bold mb-0">Tất cả khóa học</h3>
+            <small class="text-muted">Khám phá và đăng ký các khóa học mới</small>
+          </div>
+        </div>
+
+        <% if (allCourses.length === 0) { %>
+        <div class="text-center py-5">
+          <i class="bi bi-inbox display-1 text-muted"></i>
+          <p class="text-muted mt-3">Chưa có khóa học nào.</p>
+        </div>
+        <% } else { %>
+        <div class="row g-4">
+          <% allCourses.forEach((course, index) => { %>
+          <div class="col-md-6">
+            <div class="card glass-card course-card h-100" style="animation-delay: <%= index * 0.1 %>s">
+              <div class="course-card-accent"></div>
+              <div class="card-body d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                  <% if (enrolledIds.includes(course.id)) { %>
+                    <span class="badge bg-success-subtle text-success"><i class="bi bi-check-circle me-1"></i>Đã đăng ký</span>
+                  <% } else { %>
+                    <span class="badge bg-primary-subtle text-primary"><i class="bi bi-book me-1"></i>Khóa học</span>
+                  <% } %>
+                </div>
+                <h5 class="card-title fw-bold"><%= course.name %></h5>
+                <p class="card-text text-muted small flex-grow-1">
+                  <%= course.description ? course.description.substring(0, 120) + '...' : '' %>
+                </p>
+                <div class="d-flex gap-2">
+                  <a href="/student/courses/<%= course.id %>" class="btn btn-outline-light btn-sm flex-grow-1">
+                    <i class="bi bi-eye me-1"></i>Chi tiết
+                  </a>
+                  <% if (!enrolledIds.includes(course.id)) { %>
+                    <% if (course.price > 0) { %>
+                      <a href="/student/payment/checkout/<%= course.id %>" class="btn btn-warning btn-sm w-100 fw-bold">
+                        <i class="bi bi-cart-plus me-1"></i> Mua <%= course.price.toLocaleString('vi-VN') %> đ
+                      </a>
+                    <% } else { %>
+                      <form action="/student/dashboard/enroll/<%= course.id %>" method="POST" class="flex-grow-1">
+                        <button type="submit" class="btn btn-accent btn-sm w-100">
+                          <i class="bi bi-plus-circle me-1"></i>Đăng ký Miễn phí
+                        </button>
+                      </form>
+                    <% } %>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+          </div>
+          <% }) %>
+        </div>
+        <% } %>
+      </section>
+    </div>
+
+    <!-- Right Column: Sidebar -->
+    <div class="col-lg-4">
+      <!-- Upcoming Deadlines -->
+      <div class="card glass-card mb-4 p-4" style="animation-delay: 0.2s;">
+        <h5 class="fw-bold mb-3">
+          <i class="bi bi-clock-history me-2 text-accent"></i>Deadline sắp tới
+        </h5>
+        <% if (upcomingDeadlines.length === 0) { %>
+          <p class="text-muted small text-center">Không có deadline nào sắp tới.</p>
+        <% } else { %>
+          <% upcomingDeadlines.forEach(d => { %>
+          <div class="d-flex align-items-start gap-3 mb-3 p-2 glass-card-inner rounded">
+            <%
+              const dueDate = new Date(d.due_date);
+              const daysLeft = Math.ceil((dueDate - new Date()) / (1000*60*60*24));
+              const urgency = daysLeft <= 1 ? 'danger' : daysLeft <= 3 ? 'warning' : 'success';
+            %>
+            <div class="text-center" style="min-width: 45px;">
+              <div class="fw-bold text-<%= urgency %>" style="font-size: 1.3rem;"><%= dueDate.getDate() %></div>
+              <small class="text-muted" style="font-size: 0.65rem;"><%= dueDate.toLocaleDateString('vi-VN', {month:'short'}) %></small>
+            </div>
+            <div>
+              <div class="small fw-semibold"><%= d.title %></div>
+              <small class="text-muted"><%= d.course_name %></small>
+              <div>
+                <span class="badge bg-<%= urgency %>-subtle text-<%= urgency %>" style="font-size: 0.65rem;">
+                  <% if (daysLeft === 0) { %>Hôm nay!<% } else { %>Còn <%= daysLeft %> ngày<% } %>
+                </span>
+              </div>
+            </div>
+          </div>
+          <% }) %>
+        <% } %>
+        <a href="/student/calendar" class="btn btn-outline-accent btn-sm w-100 mt-2">
+          <i class="bi bi-calendar-event me-1"></i>Xem lịch đầy đủ
+        </a>
+      </div>
+
+      <!-- Top Leaderboard -->
+      <div class="card glass-card mb-4 p-4" style="animation-delay: 0.3s;">
+        <h5 class="fw-bold mb-3">
+          <i class="bi bi-trophy-fill me-2 text-warning"></i>Top Xếp hạng
+        </h5>
+        <% leaderboard.forEach((u, i) => { %>
+        <div class="d-flex align-items-center gap-3 mb-2 p-2 rounded <%= u.id === userFull.id ? 'glass-card-inner' : '' %>">
+          <span class="fw-bold small" style="min-width: 20px;">
+            <% if (i === 0) { %>🥇<% } else if (i === 1) { %>🥈<% } else if (i === 2) { %>🥉<% } else { %><%= i+1 %><% } %>
+          </span>
+          <span class="avatar-sm" style="width:24px;height:24px;font-size:0.6rem;"><%= u.username.charAt(0).toUpperCase() %></span>
+          <div class="flex-grow-1">
+            <div class="small fw-semibold"><%= u.username %></div>
+          </div>
+          <span class="badge bg-accent-subtle text-accent small"><%= u.xp %> XP</span>
+        </div>
+        <% }) %>
+        <a href="/student/leaderboard" class="btn btn-outline-accent btn-sm w-100 mt-2">
+          <i class="bi bi-trophy me-1"></i>Xem tất cả
+        </a>
+      </div>
+
+      <!-- Recent Badges -->
+      <div class="card glass-card p-4" style="animation-delay: 0.4s;">
+        <h5 class="fw-bold mb-3">
+          <i class="bi bi-award-fill me-2 text-warning"></i>Huy hiệu
+        </h5>
+        <% if (badges.length === 0) { %>
+          <p class="text-muted small text-center">Chưa có huy hiệu nào.</p>
+        <% } else { %>
+          <div class="d-flex flex-wrap gap-2">
+            <% badges.forEach(b => { %>
+            <div class="text-center" title="<%= b.name %>: <%= b.description %>">
+              <div class="badge-icon" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.05);border:2px solid <%= b.color %>;">
+                <i class="bi <%= b.icon %>" style="color: <%= b.color %>;"></i>
+              </div>
+              <small class="text-muted d-block" style="font-size:0.6rem;"><%= b.name %></small>
+            </div>
+            <% }) %>
+          </div>
+        <% } %>
+        <a href="/student/profile" class="btn btn-outline-accent btn-sm w-100 mt-3">
+          <i class="bi bi-person me-1"></i>Xem hồ sơ
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

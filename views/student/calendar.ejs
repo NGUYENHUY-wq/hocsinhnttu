@@ -1,0 +1,191 @@
+<%- include('../partials/header') %>
+
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold gradient-text mb-0"><i class="bi bi-calendar-event me-2"></i>Lịch học tập</h2>
+      <p class="text-muted">Quản lý thời gian và deadline hiệu quả.</p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card glass-card p-4">
+        <!-- Calendar Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <button class="btn btn-outline-light" id="prevMonth"><i class="bi bi-chevron-left"></i></button>
+          <h4 class="fw-bold mb-0 text-white" id="monthYearDisplay">Tháng -- năm ----</h4>
+          <button class="btn btn-outline-light" id="nextMonth"><i class="bi bi-chevron-right"></i></button>
+        </div>
+
+        <!-- Calendar Grid -->
+        <div class="calendar-wrapper">
+          <div class="d-flex text-center fw-bold text-muted small mb-2">
+            <div style="flex: 1;">CN</div>
+            <div style="flex: 1;">T2</div>
+            <div style="flex: 1;">T3</div>
+            <div style="flex: 1;">T4</div>
+            <div style="flex: 1;">T5</div>
+            <div style="flex: 1;">T6</div>
+            <div style="flex: 1;">T7</div>
+          </div>
+          <div id="calendarGrid" class="d-flex flex-wrap gap-1">
+            <!-- Days injected via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Events List -->
+    <div class="col-lg-4">
+      <div class="card glass-card p-4 h-100">
+        <h5 class="fw-bold mb-3 pb-3 border-bottom border-secondary">
+          <i class="bi bi-list-task me-2 text-accent"></i>Sự kiện ngày <span id="selectedDateDisplay" class="text-accent"></span>
+        </h5>
+        <div id="eventsList" class="d-flex flex-column gap-3">
+          <!-- Events injected via JS -->
+          <div class="text-center text-muted small mt-4">Vui lòng chọn một ngày trên lịch.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.calendar-day {
+  flex: 1 0 13%;
+  aspect-ratio: 1;
+  background: rgba(255,255,255,0.03);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+}
+.calendar-day:hover {
+  background: rgba(255,255,255,0.1);
+}
+.calendar-day.active {
+  border-color: var(--accent);
+  background: rgba(99,102,241,0.1);
+}
+.calendar-day.today {
+  border-color: #34d399;
+}
+.calendar-day.empty {
+  background: transparent;
+  cursor: default;
+}
+.event-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: inline-block;
+  margin: 1px;
+}
+</style>
+
+<script>
+  const events = <%- events %>;
+  let currentDate = new Date();
+  let selectedDate = new Date();
+
+  function renderCalendar() {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    
+    document.getElementById('monthYearDisplay').innerText = `Tháng ${month + 1} năm ${year}`;
+    
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    
+    const grid = document.getElementById('calendarGrid');
+    grid.innerHTML = '';
+    
+    // Empty cells for previous month
+    for(let i = 0; i < firstDay; i++) {
+      const empty = document.createElement('div');
+      empty.className = 'calendar-day empty';
+      grid.appendChild(empty);
+    }
+    
+    const today = new Date();
+    
+    for(let day = 1; day <= daysInMonth; day++) {
+      const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+      const dayEvents = events.filter(e => e.date && e.date.startsWith(dateStr));
+      
+      const cell = document.createElement('div');
+      cell.className = 'calendar-day';
+      if (day === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+        cell.classList.add('today');
+      }
+      if (day === selectedDate.getDate() && month === selectedDate.getMonth() && year === selectedDate.getFullYear()) {
+        cell.classList.add('active');
+      }
+      
+      let html = `<div class="text-end small fw-bold ${cell.classList.contains('today') ? 'text-success' : ''}">${day}</div>`;
+      if (dayEvents.length > 0) {
+        html += `<div class="d-flex flex-wrap justify-content-center mt-1">`;
+        dayEvents.forEach(e => {
+          html += `<span class="event-dot"></span>`;
+        });
+        html += `</div>`;
+      }
+      cell.innerHTML = html;
+      
+      cell.onclick = () => {
+        selectedDate = new Date(year, month, day);
+        renderCalendar();
+        showEvents(dateStr);
+      };
+      
+      grid.appendChild(cell);
+    }
+    
+    const selectedDateStr = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth()+1).padStart(2,'0')}-${String(selectedDate.getDate()).padStart(2,'0')}`;
+    showEvents(selectedDateStr);
+  }
+
+  function showEvents(dateStr) {
+    const displayParts = dateStr.split('-');
+    document.getElementById('selectedDateDisplay').innerText = `${displayParts[2]}/${displayParts[1]}/${displayParts[0]}`;
+    
+    const dayEvents = events.filter(e => e.date && e.date.startsWith(dateStr));
+    const list = document.getElementById('eventsList');
+    
+    if (dayEvents.length === 0) {
+      list.innerHTML = `<div class="text-center text-muted small mt-4">Không có sự kiện nào.</div>`;
+      return;
+    }
+    
+    let html = '';
+    dayEvents.forEach(e => {
+      html += `
+        <div class="p-3 rounded glass-card-inner border-start border-3 border-accent">
+          <div class="small text-accent fw-bold mb-1">${e.course}</div>
+          <h6 class="fw-bold mb-1">${e.title}</h6>
+          <div class="text-muted small"><i class="bi bi-clock me-1"></i>Hạn chót: ${new Date(e.date).toLocaleTimeString('vi-VN')}</div>
+        </div>
+      `;
+    });
+    list.innerHTML = html;
+  }
+
+  document.getElementById('prevMonth').onclick = () => {
+    currentDate.setMonth(currentDate.getMonth() - 1);
+    renderCalendar();
+  };
+  
+  document.getElementById('nextMonth').onclick = () => {
+    currentDate.setMonth(currentDate.getMonth() + 1);
+    renderCalendar();
+  };
+
+  renderCalendar();
+</script>
+
+<%- include('../partials/footer') %>

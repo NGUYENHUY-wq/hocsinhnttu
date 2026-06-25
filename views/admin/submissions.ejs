@@ -1,0 +1,52 @@
+<%- include('../partials/admin-header') %>
+
+<div class="card shadow mb-4">
+  <div class="card-header py-3">
+    <h6 class="m-0 fw-bold text-primary">Tất cả bài nộp của sinh viên</h6>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Sinh viên</th>
+            <th>Khóa học</th>
+            <th>Bài tập</th>
+            <th>Tên file</th>
+            <th>Thời gian nộp</th>
+            <th class="text-center">Tải về</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (submissions.length === 0) { %>
+            <tr><td colspan="6" class="text-center text-muted">Chưa có bài nộp nào.</td></tr>
+          <% } else { %>
+            <% submissions.forEach(s => { %>
+            <tr>
+              <td class="fw-semibold">
+                <i class="bi bi-person-fill text-muted me-1"></i><%= s.username %>
+              </td>
+              <td><span class="badge bg-secondary"><%= s.course_name %></span></td>
+              <td><%= s.assignment_title %></td>
+              <td>
+                <i class="bi bi-file-earmark-text text-primary me-1"></i><%= s.filename %>
+              </td>
+              <td>
+                <small><%= new Date(s.submitted_at).toLocaleString('vi-VN') %></small>
+              </td>
+              <td class="text-center">
+                <!-- Using original_name is better but filepath/filename varies based on how it was saved. In the new code, filename is the original name from req.file.originalname or req.file.filename. Let's assume it's just available in uploads/submissions/ -->
+                <a href="/uploads/submissions/<%= s.filename %>" download class="btn btn-outline-primary btn-sm">
+                  <i class="bi bi-download"></i>
+                </a>
+              </td>
+            </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/admin-footer') %>

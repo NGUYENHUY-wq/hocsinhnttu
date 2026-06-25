@@ -1,0 +1,175 @@
+<%- include('../partials/header') %>
+
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold gradient-text mb-0"><i class="bi bi-kanban me-2"></i>Kế hoạch Học tập</h2>
+      <p class="text-muted">Quản lý và theo dõi tiến độ học tập của riêng bạn.</p>
+    </div>
+    <button class="btn btn-accent" data-bs-toggle="modal" data-bs-target="#addTaskModal">
+      <i class="bi bi-plus-lg me-1"></i>Thêm mục tiêu
+    </button>
+  </div>
+
+  <div class="row g-4 kanban-board">
+    <!-- TODO COLUMN -->
+    <div class="col-md-4">
+      <div class="card glass-card h-100 bg-transparent border-0">
+        <div class="card-header border-0 bg-transparent px-3 py-3 d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-0 text-white"><i class="bi bi-circle text-secondary me-2"></i>Cần làm (To-do)</h6>
+          <span class="badge bg-secondary rounded-pill"><%= tasks.filter(t => t.status === 'todo').length %></span>
+        </div>
+        <div class="card-body px-2 py-1 kanban-column" id="todo" data-status="todo">
+          <% tasks.filter(t => t.status === 'todo').forEach(task => { %>
+            <%- include('./partials/kanban-card', { task }) %>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+
+    <!-- IN PROGRESS COLUMN -->
+    <div class="col-md-4">
+      <div class="card glass-card h-100 bg-transparent border-0" style="background: rgba(99, 102, 241, 0.05) !important;">
+        <div class="card-header border-0 bg-transparent px-3 py-3 d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-0 text-accent"><i class="bi bi-play-circle-fill me-2"></i>Đang học (In Progress)</h6>
+          <span class="badge bg-accent text-white rounded-pill"><%= tasks.filter(t => t.status === 'in_progress').length %></span>
+        </div>
+        <div class="card-body px-2 py-1 kanban-column" id="in_progress" data-status="in_progress">
+          <% tasks.filter(t => t.status === 'in_progress').forEach(task => { %>
+            <%- include('./partials/kanban-card', { task }) %>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+
+    <!-- DONE COLUMN -->
+    <div class="col-md-4">
+      <div class="card glass-card h-100 bg-transparent border-0" style="background: rgba(16, 185, 129, 0.05) !important;">
+        <div class="card-header border-0 bg-transparent px-3 py-3 d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-0 text-success"><i class="bi bi-check-circle-fill me-2"></i>Hoàn thành (Done)</h6>
+          <span class="badge bg-success text-white rounded-pill"><%= tasks.filter(t => t.status === 'done').length %></span>
+        </div>
+        <div class="card-body px-2 py-1 kanban-column" id="done" data-status="done">
+          <% tasks.filter(t => t.status === 'done').forEach(task => { %>
+            <%- include('./partials/kanban-card', { task }) %>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Task Modal -->
+<div class="modal fade" id="addTaskModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-card">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title fw-bold text-white">Thêm mục tiêu mới</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form action="/student/study-plan/task" method="POST">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label text-muted small fw-bold">Tiêu đề công việc</label>
+            <input type="text" name="title" class="form-control glass-input" required placeholder="VD: Hoàn thành khóa CSS">
+          </div>
+          <div class="mb-3">
+            <label class="form-label text-muted small fw-bold">Mô tả chi tiết</label>
+            <textarea name="description" class="form-control glass-input" rows="3" placeholder="Ghi chú thêm..."></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label text-muted small fw-bold">Hạn chót (Tùy chọn)</label>
+            <input type="date" name="due_date" class="form-control glass-input">
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+          <button type="submit" class="btn btn-accent">Lưu lại</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+.kanban-column {
+  min-height: 500px;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+}
+.kanban-column.drag-over {
+  background-color: rgba(255,255,255,0.05);
+}
+.kanban-card {
+  cursor: grab;
+  margin-bottom: 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.kanban-card:active {
+  cursor: grabbing;
+}
+.kanban-card.dragging {
+  opacity: 0.5;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cards = document.querySelectorAll('.kanban-card');
+  const columns = document.querySelectorAll('.kanban-column');
+
+  cards.forEach(card => {
+    card.addEventListener('dragstart', () => {
+      card.classList.add('dragging');
+    });
+
+    card.addEventListener('dragend', () => {
+      card.classList.remove('dragging');
+    });
+  });
+
+  columns.forEach(column => {
+    column.addEventListener('dragover', e => {
+      e.preventDefault();
+      column.classList.add('drag-over');
+      const draggingCard = document.querySelector('.dragging');
+      if (draggingCard) {
+        column.appendChild(draggingCard);
+      }
+    });
+
+    column.addEventListener('dragleave', () => {
+      column.classList.remove('drag-over');
+    });
+
+    column.addEventListener('drop', e => {
+      column.classList.remove('drag-over');
+      const draggingCard = document.querySelector('.dragging');
+      if (draggingCard) {
+        const taskId = draggingCard.dataset.id;
+        const newStatus = column.dataset.status;
+        
+        // Update styling based on column
+        const icon = draggingCard.querySelector('.status-icon');
+        if(newStatus === 'todo') {
+          icon.className = 'bi bi-circle text-secondary status-icon me-2';
+        } else if(newStatus === 'in_progress') {
+          icon.className = 'bi bi-play-circle-fill text-accent status-icon me-2';
+        } else {
+          icon.className = 'bi bi-check-circle-fill text-success status-icon me-2';
+        }
+
+        // Send AJAX request
+        fetch(`/student/study-plan/task/${taskId}/status`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: newStatus })
+        }).catch(err => console.error('Error updating status', err));
+      }
+    });
+  });
+});
+</script>
+
+<%- include('../partials/footer') %>

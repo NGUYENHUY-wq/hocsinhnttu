@@ -1,0 +1,88 @@
+<%- include('../partials/admin-header') %>
+
+<div class="card shadow mb-4">
+  <div class="card-header py-3">
+    <h6 class="m-0 fw-bold text-primary">Danh sách Người dùng</h6>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>ID</th>
+            <th>Tên đăng nhập</th>
+            <th>Vai trò</th>
+            <th>Ngày đăng ký</th>
+            <th class="text-center">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (users.length === 0) { %>
+            <tr><td colspan="5" class="text-center text-muted">Chưa có người dùng nào.</td></tr>
+          <% } else { %>
+            <% users.forEach(u => { %>
+            <tr>
+              <td><%= u.id %></td>
+              <td class="fw-semibold">
+                <i class="bi bi-person-circle me-1 text-muted"></i><%= u.username %>
+                <% if (user.id === u.id) { %>
+                  <span class="badge bg-secondary ms-1">Bạn</span>
+                <% } %>
+              </td>
+              <td>
+                <span class="badge <%= u.role === 'admin' ? 'bg-danger' : 'bg-primary' %>">
+                  <%= u.role.toUpperCase() %>
+                </span>
+              </td>
+              <td><%= new Date(u.created_at).toLocaleDateString('vi-VN') %></td>
+              <td class="text-center">
+                <% if (user.id !== u.id) { %>
+                  <button class="btn btn-info btn-sm text-white" title="Đổi quyền"
+                          data-bs-toggle="modal" data-bs-target="#roleModal<%= u.id %>">
+                    <i class="bi bi-person-gear"></i>
+                  </button>
+                  <form action="/admin/users/delete/<%= u.id %>" method="POST" class="d-inline"
+                        onsubmit="return confirm('Bạn có chắc chắn muốn xóa người dùng này?');">
+                    <button class="btn btn-danger btn-sm" title="Xóa"><i class="bi bi-trash"></i></button>
+                  </form>
+
+                  <!-- Role Modal -->
+                  <div class="modal fade text-start" id="roleModal<%= u.id %>" tabindex="-1">
+                    <div class="modal-dialog modal-sm">
+                      <div class="modal-content">
+                        <form action="/admin/users/role/<%= u.id %>" method="POST">
+                          <div class="modal-header">
+                            <h6 class="modal-title">Cập nhật quyền</h6>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                          </div>
+                          <div class="modal-body">
+                            <div class="mb-3">
+                              <label class="form-label text-muted small">Người dùng: <strong><%= u.username %></strong></label>
+                              <select name="role" class="form-select">
+                                <option value="student" <%= u.role === 'student' ? 'selected' : '' %>>Student</option>
+                                <option value="admin" <%= u.role === 'admin' ? 'selected' : '' %>>Admin</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="modal-footer">
+                            <button type="submit" class="btn btn-primary btn-sm">Lưu</button>
+                          </div>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                <% } else { %>
+                  <button class="btn btn-secondary btn-sm" disabled><i class="bi bi-person-gear"></i></button>
+                  <button class="btn btn-secondary btn-sm" disabled><i class="bi bi-trash"></i></button>
+                <% } %>
+              </td>
+            </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/admin-footer') %>

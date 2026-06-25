@@ -1,0 +1,69 @@
+<%- include('../partials/header') %>
+
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold gradient-text mb-0"><i class="bi bi-patch-question me-2"></i>Bài kiểm tra</h2>
+      <p class="text-muted">Làm bài kiểm tra để củng cố kiến thức và kiếm thêm XP.</p>
+    </div>
+  </div>
+
+  <% const courseIds = Object.keys(quizzesByCourse); %>
+  <% if (courseIds.length === 0) { %>
+    <div class="text-center py-5">
+      <i class="bi bi-inbox display-1 text-muted"></i>
+      <p class="text-muted mt-3">Bạn chưa đăng ký khóa học nào.</p>
+    </div>
+  <% } else { %>
+    <% courseIds.forEach(courseId => { %>
+      <% const item = quizzesByCourse[courseId]; %>
+      <% if (item.quizzes.length > 0) { %>
+        <div class="mb-5">
+          <h4 class="fw-bold mb-3 d-flex align-items-center gap-2">
+            <span class="badge bg-primary-subtle text-primary"><i class="bi bi-book me-1"></i><%= item.course.name %></span>
+          </h4>
+          <div class="row g-4">
+            <% item.quizzes.forEach(quiz => { %>
+              <div class="col-md-6 col-lg-4">
+                <div class="card glass-card h-100">
+                  <div class="card-body">
+                    <h5 class="fw-bold"><%= quiz.title %></h5>
+                    <p class="text-muted small mb-3"><%= quiz.description ? quiz.description.substring(0, 100) + '...' : 'Không có mô tả' %></p>
+                    
+                    <div class="d-flex justify-content-between text-muted small mb-3">
+                      <span><i class="bi bi-clock me-1"></i><%= quiz.time_limit > 0 ? quiz.time_limit + ' phút' : 'Không giới hạn' %></span>
+                      <span><i class="bi bi-list-ol me-1"></i><%= quiz.questionCount %> câu hỏi</span>
+                    </div>
+
+                    <% const completedAttempts = quiz.attempts.filter(a => a.completed_at).length; %>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                      <small class="text-muted">Lượt làm: <%= completedAttempts %>/<%= quiz.max_attempts > 0 ? quiz.max_attempts : '∞' %></small>
+                      <% if (quiz.bestScore !== null) { %>
+                        <span class="badge <%= quiz.bestScore >= (quiz.totalPoints * 0.8) ? 'bg-success-subtle text-success' : (quiz.bestScore >= (quiz.totalPoints * 0.5) ? 'bg-warning-subtle text-warning' : 'bg-danger-subtle text-danger') %>">
+                          <i class="bi bi-trophy me-1"></i> <%= quiz.bestScore %>/<%= quiz.totalPoints %>
+                        </span>
+                      <% } %>
+                    </div>
+
+                    <div class="progress mb-3" style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px;">
+                      <% const percent = quiz.max_attempts > 0 ? (completedAttempts / quiz.max_attempts) * 100 : 0; %>
+                      <div class="progress-bar bg-accent" role="progressbar" style="width: <%= percent %>%;"></div>
+                    </div>
+
+                    <% if (quiz.max_attempts > 0 && completedAttempts >= quiz.max_attempts) { %>
+                      <button class="btn btn-secondary w-100" disabled>Đã hết lượt</button>
+                    <% } else { %>
+                      <a href="/student/quizzes/<%= quiz.id %>/take" class="btn btn-accent w-100"><i class="bi bi-play-circle me-1"></i>Bắt đầu làm bài</a>
+                    <% } %>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      <% } %>
+    <% }) %>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

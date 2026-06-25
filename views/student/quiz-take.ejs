@@ -1,0 +1,110 @@
+<%- include('../partials/header') %>
+
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card glass-card mb-4 position-sticky" style="top: 80px; z-index: 10;">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <h4 class="fw-bold mb-0"><%= quiz.title %></h4>
+            <small class="text-muted"><i class="bi bi-list-ol me-1"></i><%= questions.length %> câu hỏi</small>
+          </div>
+          <% if (quiz.time_limit > 0) { %>
+            <div class="text-end">
+              <div class="badge bg-danger-subtle text-danger fs-5" id="timerDisplay">
+                <i class="bi bi-clock-history me-1"></i><span id="time">--:--</span>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <form action="/student/quizzes/<%= quiz.id %>/submit" method="POST" id="quizForm">
+        <input type="hidden" name="attempt_id" value="<%= attemptId %>">
+        
+        <% questions.forEach((q, index) => { %>
+          <div class="card glass-card mb-4">
+            <div class="card-body p-4">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <h5 class="fw-semibold mb-0">Câu <%= index + 1 %>: <%= q.question_text %></h5>
+                <span class="badge bg-secondary-subtle text-light"><%= q.points %> điểm</span>
+              </div>
+              
+              <div class="options-list mt-4">
+                <% q.options.forEach((opt, optIndex) => { %>
+                  <div class="form-check custom-radio mb-3 p-3 rounded glass-card-inner">
+                    <input class="form-check-input" type="radio" name="q_<%= q.id %>" id="opt_<%= opt.id %>" value="<%= opt.id %>" required>
+                    <label class="form-check-label w-100 ms-2" for="opt_<%= opt.id %>" style="cursor: pointer;">
+                      <%= opt.option_text %>
+                    </label>
+                  </div>
+                <% }) %>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+
+        <div class="text-end mb-5">
+          <button type="submit" class="btn btn-accent btn-lg px-5">
+            <i class="bi bi-send-check me-2"></i>Nộp bài
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+.custom-radio {
+  transition: all 0.2s ease;
+}
+.custom-radio:hover {
+  background: rgba(255,255,255,0.08) !important;
+}
+.custom-radio:has(input:checked) {
+  background: rgba(99, 102, 241, 0.15) !important;
+  border: 1px solid var(--accent) !important;
+}
+</style>
+
+<% if (quiz.time_limit > 0) { %>
+<script>
+  let timeRemaining = <%= quiz.time_limit * 60 %>;
+  const timerDisplay = document.getElementById('time');
+  const quizForm = document.getElementById('quizForm');
+
+  function updateTimer() {
+    const minutes = Math.floor(timeRemaining / 60);
+    const seconds = timeRemaining % 60;
+    timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    
+    if (timeRemaining <= 60) {
+      document.getElementById('timerDisplay').classList.remove('bg-danger-subtle', 'text-danger');
+      document.getElementById('timerDisplay').classList.add('bg-danger', 'text-white', 'pulse-animation');
+    }
+
+    if (timeRemaining <= 0) {
+      clearInterval(timerInterval);
+      alert('Đã hết thời gian làm bài! Hệ thống sẽ tự động nộp bài.');
+      quizForm.submit();
+    } else {
+      timeRemaining--;
+    }
+  }
+
+  const timerInterval = setInterval(updateTimer, 1000);
+  updateTimer();
+</script>
+<style>
+@keyframes pulse-bg {
+  0% { opacity: 1; }
+  50% { opacity: 0.7; }
+  100% { opacity: 1; }
+}
+.pulse-animation {
+  animation: pulse-bg 1s infinite;
+}
+</style>
+<% } %>
+
+<%- include('../partials/footer') %>

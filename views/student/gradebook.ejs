@@ -1,0 +1,151 @@
+<%- include('../partials/header') %>
+
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold gradient-text mb-0"><i class="bi bi-journal-bookmark me-2"></i>Bảng điểm</h2>
+      <p class="text-muted">Theo dõi kết quả học tập và tiến độ của bạn.</p>
+    </div>
+  </div>
+
+  <% if (courseGrades.length === 0) { %>
+    <div class="card glass-card text-center p-5">
+      <i class="bi bi-journal-x display-1 text-muted mb-3"></i>
+      <p class="text-muted mb-0">Bạn chưa đăng ký khóa học nào nên chưa có điểm số.</p>
+    </div>
+  <% } else { %>
+    <!-- Overview Stats -->
+    <div class="row g-4 mb-5">
+      <% 
+        let totalCourses = courseGrades.length;
+        let sumProgress = 0;
+        courseGrades.forEach(cg => sumProgress += cg.progress.percent);
+        let avgProgress = totalCourses > 0 ? (sumProgress / totalCourses).toFixed(1) : 0;
+      %>
+      <div class="col-md-6">
+        <div class="card glass-card h-100 p-4 text-center">
+          <div class="display-4 fw-bold text-accent mb-2"><%= totalCourses %></div>
+          <div class="text-muted fw-semibold">Khóa học đang tham gia</div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card glass-card h-100 p-4 text-center">
+          <div class="display-4 fw-bold text-success mb-2"><%= avgProgress %>%</div>
+          <div class="text-muted fw-semibold">Tiến độ hoàn thành trung bình</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Course Grades List -->
+    <% courseGrades.forEach(cg => { %>
+      <div class="card glass-card mb-5">
+        <div class="card-header bg-transparent border-secondary p-4">
+          <div class="d-flex justify-content-between align-items-center">
+            <h4 class="fw-bold mb-0 text-white"><i class="bi bi-book me-2 text-accent"></i><%= cg.course.name %></h4>
+            <span class="badge <%= cg.progress.percent >= 100 ? 'bg-success-subtle text-success' : 'bg-primary-subtle text-primary' %> fs-6">
+              <%= cg.progress.percent %>% Hoàn thành
+            </span>
+          </div>
+          <div class="progress mt-3" style="height: 6px; background: rgba(255,255,255,0.05);">
+            <div class="progress-bar <%= cg.progress.percent >= 100 ? 'bg-success' : 'bg-accent' %>" style="width: <%= cg.progress.percent %>%;"></div>
+          </div>
+        </div>
+        
+        <div class="card-body p-0">
+          <!-- Assignments Section -->
+          <div class="p-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-clipboard-check me-2"></i>Bài tập tự luận</h5>
+            <% if (cg.assignmentGrades.length === 0) { %>
+              <p class="text-muted small">Không có bài tập nào.</p>
+            <% } else { %>
+              <div class="table-responsive">
+                <table class="table table-dark table-hover mb-0">
+                  <thead>
+                    <tr>
+                      <th>Tên bài tập</th>
+                      <th>Hạn nộp</th>
+                      <th>Trạng thái</th>
+                      <th>Điểm số</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% cg.assignmentGrades.forEach(ag => { %>
+                      <tr>
+                        <td><%= ag.title %></td>
+                        <td><%= new Date(ag.due_date).toLocaleDateString('vi-VN') %></td>
+                        <td>
+                          <% if (ag.submissions.length > 0) { %>
+                            <span class="badge bg-success-subtle text-success">Đã nộp</span>
+                          <% } else { %>
+                            <span class="badge bg-danger-subtle text-danger">Chưa nộp</span>
+                          <% } %>
+                        </td>
+                        <td>
+                          <% if (ag.latestGrade !== null && ag.latestGrade !== undefined) { %>
+                            <span class="fw-bold text-success"><%= ag.latestGrade %> / 100</span>
+                          <% } else if (ag.submissions.length > 0) { %>
+                            <span class="text-muted fst-italic">Đang chấm...</span>
+                          <% } else { %>
+                            <span class="text-muted">-</span>
+                          <% } %>
+                        </td>
+                      </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            <% } %>
+          </div>
+
+          <hr class="border-secondary m-0">
+
+          <!-- Quizzes Section -->
+          <div class="p-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-patch-question me-2"></i>Bài kiểm tra trắc nghiệm</h5>
+            <% if (cg.quizGrades.length === 0) { %>
+              <p class="text-muted small">Không có bài kiểm tra nào.</p>
+            <% } else { %>
+              <div class="table-responsive">
+                <table class="table table-dark table-hover mb-0">
+                  <thead>
+                    <tr>
+                      <th>Tên bài kiểm tra</th>
+                      <th>Điểm cao nhất</th>
+                      <th>Phần trăm</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% cg.quizGrades.forEach(qg => { %>
+                      <tr>
+                        <td><%= qg.title %></td>
+                        <td>
+                          <% if (qg.bestScore !== null) { %>
+                            <span class="fw-bold"><%= qg.bestScore %> / <%= qg.totalPoints %></span>
+                          <% } else { %>
+                            <span class="badge bg-secondary-subtle text-muted">Chưa làm</span>
+                          <% } %>
+                        </td>
+                        <td>
+                          <% if (qg.bestScore !== null && qg.totalPoints > 0) { %>
+                            <% const pct = (qg.bestScore / qg.totalPoints) * 100; %>
+                            <span class="badge <%= pct >= 80 ? 'bg-success-subtle text-success' : (pct >= 50 ? 'bg-warning-subtle text-warning' : 'bg-danger-subtle text-danger') %>">
+                              <%= pct.toFixed(1) %>%
+                            </span>
+                          <% } else { %>
+                            -
+                          <% } %>
+                        </td>
+                      </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

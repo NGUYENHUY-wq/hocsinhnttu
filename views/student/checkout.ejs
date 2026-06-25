@@ -1,0 +1,89 @@
+<%- include('../partials/header') %>
+
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      
+      <div class="text-center mb-4">
+        <h2 class="fw-bold gradient-text"><i class="bi bi-cart-check me-2"></i>Thanh toán Khóa học</h2>
+        <p class="text-muted">Hoàn tất thanh toán để bắt đầu hành trình học tập.</p>
+      </div>
+
+      <div class="card glass-card p-0 overflow-hidden mb-4">
+        <div class="row g-0">
+          <!-- Order Summary -->
+          <div class="col-md-6 p-4 border-end border-secondary">
+            <h5 class="fw-bold mb-4">Thông tin đơn hàng</h5>
+            
+            <div class="d-flex gap-3 mb-4">
+              <div class="rounded bg-dark d-flex align-items-center justify-content-center flex-shrink-0" style="width: 80px; height: 80px;">
+                <i class="bi bi-book fs-1 text-accent"></i>
+              </div>
+              <div>
+                <h6 class="fw-bold mb-1"><%= course.name %></h6>
+                <div class="text-muted small mb-2">Giảng viên: <%= course.instructor_name || 'Hệ thống' %></div>
+                <div class="badge bg-accent-subtle text-accent"><%= course.price.toLocaleString('vi-VN') %> VNĐ</div>
+              </div>
+            </div>
+
+            <hr class="border-secondary mb-4">
+            
+            <div class="d-flex justify-content-between mb-2 text-muted">
+              <span>Tạm tính:</span>
+              <span><%= course.price.toLocaleString('vi-VN') %> VNĐ</span>
+            </div>
+            <div class="d-flex justify-content-between mb-3 text-muted">
+              <span>Khuyến mãi:</span>
+              <span>0 VNĐ</span>
+            </div>
+            <div class="d-flex justify-content-between fw-bold fs-5 border-top border-secondary pt-3">
+              <span>Tổng thanh toán:</span>
+              <span class="text-warning"><%= course.price.toLocaleString('vi-VN') %> VNĐ</span>
+            </div>
+          </div>
+
+          <!-- Payment QR Mock -->
+          <div class="col-md-6 p-4 bg-dark text-center d-flex flex-column justify-content-center">
+            <h6 class="fw-bold mb-3 text-white">Quét mã QR để thanh toán</h6>
+            <div class="bg-white p-3 rounded mx-auto mb-3" style="width: fit-content;">
+              <!-- Dummy QR Code using an API for quick prototyping -->
+              <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=MOCK_PAYMENT_<%= course.id %>_<%= user.id %>" alt="QR Code" width="200" height="200">
+            </div>
+            <p class="small text-muted mb-4">
+              Sử dụng App ngân hàng hoặc MoMo/ZaloPay để quét mã.<br>
+              <span class="text-warning"><i class="bi bi-info-circle me-1"></i>Đây là giao diện giả lập (Mock).</span>
+            </p>
+
+            <form action="/student/payment/confirm" method="POST">
+              <input type="hidden" name="course_id" value="<%= course.id %>">
+              <input type="hidden" name="amount" value="<%= course.price %>">
+              <button type="submit" class="btn btn-accent btn-lg w-100 pulse-animation">
+                <i class="bi bi-check-circle me-2"></i>Giả lập Thanh toán Xong
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center">
+        <a href="/student/dashboard" class="btn btn-link text-muted text-decoration-none">
+          <i class="bi bi-arrow-left me-1"></i>Quay lại Dashboard
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>
+@keyframes pulse {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4); }
+  70% { transform: scale(1.02); box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+}
+.pulse-animation {
+  animation: pulse 2s infinite;
+}
+</style>
+
+<%- include('../partials/footer') %>

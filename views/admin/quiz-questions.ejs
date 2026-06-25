@@ -1,0 +1,153 @@
+<%- include('../partials/admin-header') %>
+
+<!-- Quiz Info & Back Button -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">
+      <i class="bi bi-patch-question me-2 text-primary"></i><%= quiz.title %>
+    </h4>
+    <p class="text-muted mb-0">
+      <span class="badge bg-info text-dark me-2"><%= quiz.course_name %></span>
+      <i class="bi bi-clock me-1"></i><%= quiz.time_limit %> phút
+      <span class="mx-2">|</span>
+      <i class="bi bi-arrow-repeat me-1"></i>Tối đa <%= quiz.max_attempts %> lần
+      <span class="mx-2">|</span>
+      <i class="bi bi-list-ol me-1"></i><%= questions.length %> câu hỏi
+    </p>
+    <% if (quiz.description) { %>
+      <p class="text-muted small mt-1 mb-0"><%= quiz.description %></p>
+    <% } %>
+  </div>
+  <a href="/admin/quizzes" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Quay lại
+  </a>
+</div>
+
+<!-- Questions List -->
+<div class="card shadow mb-4">
+  <div class="card-header py-3">
+    <h6 class="m-0 fw-bold text-primary">
+      <i class="bi bi-list-check me-2"></i>Danh sách câu hỏi
+    </h6>
+  </div>
+  <div class="card-body">
+    <% if (!questions || questions.length === 0) { %>
+      <div class="text-center text-muted py-4">
+        <i class="bi bi-inbox display-4 d-block mb-2"></i>
+        Chưa có câu hỏi nào. Hãy thêm câu hỏi bên dưới.
+      </div>
+    <% } else { %>
+      <% questions.forEach((q, index) => { %>
+        <div class="card mb-3 border-start border-primary border-3">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+              <div class="flex-grow-1">
+                <h6 class="fw-bold mb-2">
+                  <span class="badge bg-primary me-2">Câu <%= index + 1 %></span>
+                  <%= q.question_text %>
+                  <span class="badge bg-warning text-dark ms-2"><%= q.points %> điểm</span>
+                </h6>
+                <div class="row mt-3">
+                  <% q.options.forEach((opt, optIndex) => { %>
+                    <div class="col-md-6 mb-2">
+                      <div class="d-flex align-items-center p-2 rounded <%= opt.is_correct ? 'bg-success bg-opacity-10 border border-success' : 'bg-light border' %>">
+                        <span class="badge <%= opt.is_correct ? 'bg-success' : 'bg-secondary' %> me-2">
+                          <%= String.fromCharCode(65 + optIndex) %>
+                        </span>
+                        <span class="<%= opt.is_correct ? 'fw-bold text-success' : '' %>">
+                          <%= opt.option_text %>
+                        </span>
+                        <% if (opt.is_correct) { %>
+                          <i class="bi bi-check-circle-fill text-success ms-auto"></i>
+                        <% } %>
+                      </div>
+                    </div>
+                  <% }) %>
+                </div>
+              </div>
+              <form action="/admin/quizzes/questions/<%= q.id %>/delete" method="POST" class="ms-3"
+                    onsubmit="return confirm('Bạn có chắc chắn muốn xóa câu hỏi này?');">
+                <button class="btn btn-outline-danger btn-sm" title="Xóa câu hỏi">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+</div>
+
+<!-- Add Question Form -->
+<div class="card shadow mb-4">
+  <div class="card-header py-3">
+    <h6 class="m-0 fw-bold text-success">
+      <i class="bi bi-plus-circle me-2"></i>Thêm câu hỏi mới
+    </h6>
+  </div>
+  <div class="card-body">
+    <form action="/admin/quizzes/<%= quiz.id %>/questions/add" method="POST">
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Nội dung câu hỏi <span class="text-danger">*</span></label>
+        <textarea name="question_text" class="form-control" rows="3" required
+                  placeholder="Nhập nội dung câu hỏi..."></textarea>
+      </div>
+      <div class="row mb-3">
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Điểm</label>
+          <input type="number" name="points" class="form-control" value="1" min="1" max="100">
+        </div>
+      </div>
+
+      <label class="form-label fw-semibold mb-3">Các đáp án <span class="text-danger">*</span></label>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <div class="input-group">
+            <div class="input-group-text">
+              <input type="radio" name="correct_option" value="1" class="form-check-input mt-0" checked>
+            </div>
+            <span class="input-group-text">A</span>
+            <input type="text" name="option_1" class="form-control" placeholder="Đáp án A" required>
+          </div>
+        </div>
+        <div class="col-md-6 mb-3">
+          <div class="input-group">
+            <div class="input-group-text">
+              <input type="radio" name="correct_option" value="2" class="form-check-input mt-0">
+            </div>
+            <span class="input-group-text">B</span>
+            <input type="text" name="option_2" class="form-control" placeholder="Đáp án B" required>
+          </div>
+        </div>
+        <div class="col-md-6 mb-3">
+          <div class="input-group">
+            <div class="input-group-text">
+              <input type="radio" name="correct_option" value="3" class="form-check-input mt-0">
+            </div>
+            <span class="input-group-text">C</span>
+            <input type="text" name="option_3" class="form-control" placeholder="Đáp án C" required>
+          </div>
+        </div>
+        <div class="col-md-6 mb-3">
+          <div class="input-group">
+            <div class="input-group-text">
+              <input type="radio" name="correct_option" value="4" class="form-check-input mt-0">
+            </div>
+            <span class="input-group-text">D</span>
+            <input type="text" name="option_4" class="form-control" placeholder="Đáp án D" required>
+          </div>
+        </div>
+      </div>
+      <p class="text-muted small"><i class="bi bi-info-circle me-1"></i>Chọn radio button bên trái để đánh dấu đáp án đúng.</p>
+
+      <div class="text-end">
+        <button type="submit" class="btn btn-success">
+          <i class="bi bi-plus-circle me-1"></i>Thêm câu hỏi
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/admin-footer') %>

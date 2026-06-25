@@ -1,0 +1,140 @@
+<%- include('../partials/header') %>
+
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold gradient-text mb-0"><i class="bi bi-sticky me-2"></i>Ghi chú cá nhân</h2>
+      <p class="text-muted">Lưu trữ nhanh kiến thức, ý tưởng và todo list.</p>
+    </div>
+    <button class="btn btn-accent" data-bs-toggle="modal" data-bs-target="#addNoteModal">
+      <i class="bi bi-plus-lg me-2"></i>Tạo ghi chú
+    </button>
+  </div>
+
+  <% if (notes.length === 0) { %>
+    <div class="card glass-card text-center p-5">
+      <i class="bi bi-journal-text display-1 text-muted mb-3"></i>
+      <p class="text-muted mb-0">Bạn chưa có ghi chú nào. Hãy tạo ghi chú đầu tiên!</p>
+    </div>
+  <% } else { %>
+    <div class="row g-4" data-masonry='{"percentPosition": true }'>
+      <% notes.forEach(note => { %>
+        <div class="col-sm-6 col-lg-4 mb-4">
+          <div class="card glass-card h-100 position-relative overflow-hidden note-card">
+            <div class="card-body p-4">
+              
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <h5 class="fw-bold text-white mb-0"><%= note.title %></h5>
+                <div class="dropdown">
+                  <button class="btn btn-link text-muted p-0 border-0" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-three-dots-vertical"></i>
+                  </button>
+                  <ul class="dropdown-menu glass-dropdown dropdown-menu-end">
+                    <li>
+                      <button class="dropdown-item" data-bs-toggle="modal" data-bs-target="#editNoteModal<%= note.id %>">
+                        <i class="bi bi-pencil me-2 text-warning"></i>Sửa ghi chú
+                      </button>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                      <form action="/student/notes/delete/<%= note.id %>" method="POST" onsubmit="return confirm('Xóa ghi chú này?');">
+                        <button class="dropdown-item text-danger" type="submit">
+                          <i class="bi bi-trash me-2"></i>Xóa
+                        </button>
+                      </form>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <% if (note.course_name) { %>
+                <span class="badge bg-primary-subtle text-primary mb-3"><i class="bi bi-book me-1"></i><%= note.course_name %></span>
+              <% } %>
+
+              <div class="text-muted small note-content" style="white-space: pre-wrap;"><%= note.content %></div>
+              
+              <div class="mt-3 pt-3 border-top border-secondary text-muted" style="font-size: 0.7rem;">
+                Cập nhật: <%= new Date(note.updated_at).toLocaleString('vi-VN') %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Edit Modal for this note -->
+        <div class="modal fade" id="editNoteModal<%= note.id %>" tabindex="-1">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass-card">
+              <div class="modal-header border-secondary">
+                <h5 class="modal-title fw-bold">Sửa ghi chú</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+              </div>
+              <form action="/student/notes/edit/<%= note.id %>" method="POST">
+                <div class="modal-body">
+                  <div class="mb-3">
+                    <label class="form-label small text-muted">Tiêu đề</label>
+                    <input type="text" class="form-control glass-input" name="title" value="<%= note.title %>" required>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small text-muted">Nội dung</label>
+                    <textarea class="form-control glass-input" name="content" rows="6"><%= note.content %></textarea>
+                  </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                  <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Hủy</button>
+                  <button type="submit" class="btn btn-accent"><i class="bi bi-save me-2"></i>Lưu</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+
+<!-- Add Note Modal -->
+<div class="modal fade" id="addNoteModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-card">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2 text-accent"></i>Thêm ghi chú mới</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form action="/student/notes/add" method="POST">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label small text-muted">Liên kết với khóa học (Không bắt buộc)</label>
+            <select class="form-select glass-input" name="course_id">
+              <option value="">-- Chọn khóa học --</option>
+              <% courses.forEach(c => { %>
+                <option value="<%= c.id %>"><%= c.name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-muted">Tiêu đề</label>
+            <input type="text" class="form-control glass-input" name="title" required placeholder="Ví dụ: Công thức Toán học">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-muted">Nội dung</label>
+            <textarea class="form-control glass-input" name="content" rows="6" placeholder="Nhập nội dung ghi chú..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Hủy</button>
+          <button type="submit" class="btn btn-accent"><i class="bi bi-plus-lg me-2"></i>Tạo mới</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Include Masonry layout for pinterest style grid -->
+<script src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" async></script>
+
+<style>
+.note-card { transition: all 0.2s ease; border-top: 4px solid var(--accent); }
+.note-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(99,102,241,0.2); }
+</style>
+
+<%- include('../partials/footer') %>
